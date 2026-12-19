@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="da">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="JARVIS">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <title>JARVIS</title>
+  <style>
+    :root{color-scheme:dark;--bg:#06101d;--panel:#0d1b2b;--line:#17334b;--blue:#48d9ff;--muted:#91a9bd}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 5%,#102d47 0,#06101d 48%,#030811 100%);color:#eaf7ff;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    main{max-width:680px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 28px)}
+    header{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:2px}
+    .status{color:#8df5c5}.hero{text-align:center;padding:35px 0 25px}
+    .orb{width:148px;height:148px;margin:0 auto 22px;border-radius:50%;border:1px solid #65dfff;box-shadow:0 0 20px #21bff766,inset 0 0 28px #21bff744,0 0 65px #21bff733;display:grid;place-items:center;background:radial-gradient(circle,#1b6380 0,#0a263b 48%,#07111f 72%);font-size:36px;color:#c9f8ff}
+    h1{font-size:27px;letter-spacing:5px;margin:0}.sub{color:var(--muted);font-size:14px;margin-top:9px}
+    .panel{background:#0b1928dd;border:1px solid var(--line);border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 10px 35px #0003}
+    .panel h2{font-size:14px;letter-spacing:1px;margin:0 0 12px;color:#a8eaff}
+    #messages{height:210px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+    .msg{padding:10px 12px;border-radius:13px;max-width:88%;line-height:1.4;font-size:14px;white-space:pre-wrap}
+    .bot{background:#102b40;align-self:flex-start}.user{background:#12445a;align-self:flex-end}
+    .controls{display:flex;gap:8px;margin-top:12px}input{min-width:0;flex:1;background:#06111e;border:1px solid #24445e;border-radius:12px;padding:13px;color:white;font-size:16px}
+    button{border:1px solid #26718b;background:#10364b;color:#e8fbff;border-radius:12px;padding:12px 14px;font-weight:600;font-size:14px}button:active{opacity:.7}
+    .taskrow{display:flex;gap:9px;margin:10px 0}.taskrow input{width:100%}.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #173047;color:#d9eaf4}.task.done span{text-decoration:line-through;color:#71899c}
+    .small{font-size:12px;color:var(--muted);line-height:1.5}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{background:#091725;border:1px solid var(--line);padding:13px;border-radius:14px}.tile b{display:block;color:#9beaff;margin-bottom:5px;font-size:13px}
+  </style>
+</head>
+<body><main>
+  <header><span>J.A.R.V.I.S. / MOBILE</span><span class="status">● SYSTEM ONLINE</span></header>
+  <section class="hero"><div class="orb">J</div><h1>JARVIS</h1><div class="sub">Din personlige assistent · Prototype 1.0</div></section>
+  <section class="panel"><h2>CHAT</h2><div id="messages" aria-live="polite"><div class="msg bot">Goddag. Jeg er JARVIS. Jeg er klar til at hjælpe med simple beskeder og opgaver.</div></div><div class="controls"><input id="chatInput" placeholder="Skriv til JARVIS..." autocomplete="off"><button id="sendBtn">Send</button></div><div class="controls"><button id="voiceBtn">🎙️ Tal (hvis understøttet)</button></div></section>
+  <section class="panel"><h2>OPGAVER</h2><div class="taskrow"><input id="taskInput" placeholder="Skriv en ny opgave"><button id="addTask">Tilføj</button></div><div id="tasks"></div></section>
+  <section class="panel"><h2>SYSTEMSTATUS</h2><div class="grid"><div class="tile"><b>Tilstand</b><span>Prototype aktiv</span></div><div class="tile"><b>Hukommelse</b><span>På denne enhed</span></div></div><p class="small">Denne gratis prototype bruger ikke en betalt AI-tjeneste. Chatten giver simple lokale svar, og opgaver gemmes i browseren på denne iPhone.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function addMessage(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
+function reply(t){const s=t.toLowerCase();if(/hej|goddag|hello/.test(s))return'Goddag! Hvad skal vi arbejde på?';if(/opgave|task/.test(s))return'Jeg kan hjælpe med at holde styr på dine opgaver. Skriv dem i Opgaver-sektionen.';if(/hvem er du/.test(s))return'Jeg er JARVIS, din lokale assistent-prototype.';return'Jeg har modtaget din besked. I denne gratis første version er chatten en demo og bruger endnu ikke en rigtig AI-model.'}
+function send(){const v=$('chatInput').value.trim();if(!v)return;addMessage(v,'user');$('chatInput').value='';setTimeout(()=>addMessage(reply(v),'bot'),250)}
+$('sendBtn').addEventListener('click',send);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+let tasks=JSON.parse(localStorage.getItem('jarvisTasks')||'[]');
+function save(){localStorage.setItem('jarvisTasks',JSON.stringify(tasks));render()}
+function render(){$('tasks').replaceChildren();tasks.forEach((t,i)=>{const row=document.createElement('label');row.className='task'+(t.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=t.done;cb.addEventListener('change',()=>{tasks[i].done=cb.checked;save()});const span=document.createElement('span');span.textContent=t.text;const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Slet opgave');del.addEventListener('click',()=>{tasks.splice(i,1);save()});row.append(cb,span,del);$('tasks').append(row)})}
+$('addTask').addEventListener('click',()=>{const v=$('taskInput').value.trim();if(!v)return;tasks.push({text:v,done:false});$('taskInput').value='';save()});$('taskInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('addTask').click()});render();
+$('voiceBtn').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){addMessage('Talegenkendelse er ikke tilgængelig i denne browser. Du kan stadig skrive til mig.','bot');return}const r=new SR();r.lang='da-DK';r.onresult=e=>{$('chatInput').value=e.results[0][0].transcript;send()};r.onerror=()=>addMessage('Jeg kunne ikke høre det. Prøv igen eller skriv din besked.','bot');r.start()});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></body></html>
